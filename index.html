@@ -2842,14 +2842,14 @@ boot();
 
 /* ===== v104: ملف الإنجاز المتكامل ===== */
 function aPortfolio(av,mine){pfPanel(av,{load:(f,t)=>api("adminPortfolio",S.sid,f,t,!!mine),thumbs:(ids,sh)=>api("adminPortfolioThumbs",S.sid,ids,sh),mine,title:mine?"ملف إنجازي":"ملف إنجاز المدرسة"})}
-function pfPanel(box,o){let D=null,sel={};const st={from:(S.cal&&S.cal.start)||"",to:todayStr(),title:o.mine?(o.title||"ملف الإنجاز"):"ملف إنجاز المدرسة",ev:true,share:false};
+function pfPanel(box,o){let D=null,sel={};const st={from:(S.cal&&S.cal.start)||"",to:todayStr(),title:o.mine?(o.title||"ملف الإنجاز"):"ملف إنجاز المدرسة",ev:true,share:true};
   const draw=()=>{box.innerHTML=`<section class="panel" style="margin-top:12px"><div class="ph"><h2>📘 ${o.mine?"ملف إنجازي":"ملف الإنجاز المتكامل"}</h2></div>
     <div class="hint">يُجمع الملف من أعمال الموقع المسجلة في الفترة المختارة${o.mine?"":"، ويُقسَّم حسب الاختصاصات: القيادة المدرسية، شؤون الطلاب، الشؤون التعليمية، الشؤون المدرسية، التوجيه الطلابي، النشاط، ثم المعلمون حسب التخصص"}. يظهر في الملف غلاف وفهرس وإحصاءات وجداول وشواهد بصور مصغرة وروابط.</div>
     <div class="row" style="flex-wrap:wrap"><label class="f">من تاريخ<input type="date" id="pfF" value="${esc(st.from)}"></label><label class="f">إلى تاريخ<input type="date" id="pfT" value="${esc(st.to)}"></label>
       <label class="f" style="flex:2;min-width:220px">عنوان الملف<input id="pfN" value="${esc(st.title)}"></label></div>
     <div class="btns" style="margin:4px 0 6px"><button class="btn sec sm" data-pr="term">الفصل الحالي</button><button class="btn sec sm" data-pr="year">العام كاملًا</button><button class="btn sec sm" data-pr="month">آخر ٣٠ يومًا</button></div>
     <label style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" id="pfE" style="width:auto"${st.ev?" checked":""}> إظهار الشواهد بصور مصغرة</label>
-    <label style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" id="pfS" style="width:auto"${st.share?" checked":""}> اجعل روابط الشواهد تُفتح لمن لديه الملف (مشاركة للعرض فقط بالرابط)</label>
+    <label style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" id="pfS" style="width:auto"${st.share?" checked":""}> اجعل روابط الشواهد تُفتح لمن لديه الملف (مشاركة للعرض فقط بالرابط) — <b>اتركه مفعّلًا</b> وإلا ظهرت رسالة «تحتاج إلى إذن» عند فتح الشاهد</label>
     <div class="btns"><button class="btn" id="pfLoad">عرض محتوى الملف</button></div><div id="pfRes"></div></section>`;
     const $b=q=>box.querySelector(q);
     $b("#pfF").onchange=e=>st.from=e.target.value;$b("#pfT").onchange=e=>st.to=e.target.value;$b("#pfN").oninput=e=>st.title=e.target.value;$b("#pfE").onchange=e=>st.ev=e.target.checked;$b("#pfS").onchange=e=>st.share=e.target.checked;
@@ -2909,6 +2909,8 @@ const PF_CSS=`<style>
 .pfd .n{font-size:20px;font-weight:700;background:rgba(255,255,255,.16);padding:6px 22px;border-radius:999px}.pfd .t{font-size:46px;font-weight:800;margin-top:22px}.pfd .s{font-size:18px;margin-top:10px;opacity:.95}
 .pfd .ms{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:40px;padding:0 60px}.pfd .ms div{background:rgba(255,255,255,.14);border-radius:14px;padding:12px 16px;min-width:120px}.pfd .ms b{display:block;font-size:26px}.pfd .ms span{font-size:12px}
 </style>`;
+if(typeof pdfWordWrap!=="function")window.pdfWordWrap=function(doc,root){const w=doc.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);const L=[];let n;while((n=w.nextNode()))if(/[\u0600-\u06FF]/.test(n.nodeValue)&&/\s/.test(n.nodeValue.trim())&&!/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))L.push(n);
+  L.forEach(t=>{const f=doc.createDocumentFragment();t.nodeValue.split(/(\s+)/).forEach(p=>{if(!p)return;if(/^\s+$/.test(p))f.appendChild(doc.createTextNode(p));else{const sp=doc.createElement("span");sp.textContent=p;f.appendChild(sp)}});t.parentNode.replaceChild(f,t)})};
 const PF_EXT=n=>{const e=(String(n||"").match(/\.([a-z0-9]{2,5})$/i)||[])[1];return e?e.toUpperCase():"ملف"};
 async function pfMake(D,o){const st0=$("#stage");st0.innerHTML="";const pages=[],H=D.head||{},idx=[];
   const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
@@ -2934,7 +2936,7 @@ async function pfMake(D,o){const st0=$("#stage");st0.innerHTML="";const pages=[]
   const evs=list=>{if(!o.ev||!list||!list.length)return;const G={};list.forEach(e=>(G[e.sec]=G[e.sec]||[]).push(e));
     Object.keys(G).forEach(sec=>{const start=(cont)=>{block(`<div><div class="pf-h2">شواهد: ${esc(sec)}${cont?" (تابع)":""}</div><div class="pf-gr" style="margin-top:8px"></div></div>`);return body.lastElementChild.querySelector(".pf-gr")};
       let gr=start(false);G[sec].forEach(e=>{const t=TH[e.f],url=e.f?`https:\/\/drive.google.com/file/d/${e.f}/view`:"";
-        const h=`<div class="pf-ev"${url?` data-pdflink="${esc(url)}"`:""}><div class="pf-th">${t?`<img src="${t}" alt="">`:`<div class="pf-ic">${esc(PF_EXT(e.n))}</div>`}</div><div class="pf-en">${esc(e.n)}</div><div class="pf-ed"><span>${e.d?esc(hijri(e.d)):""}</span><span style="color:var(--c);font-weight:700">${url?"فتح الشاهد ↗":""}</span></div></div>`;
+        const h=`<div class="pf-ev"${url?` data-pdflink="${esc(url)}"`:""}><div class="pf-th">${t?`<img src="${t}" alt="">`:`<div class="pf-ic">${esc(PF_EXT(e.n))}</div>`}</div><div class="pf-en" dir="rtl"><bdi>${esc(e.n)}</bdi></div><div class="pf-ed"><span>${e.d?esc(hijri(e.d)):""}</span><span style="color:var(--c);font-weight:700">${url?"فتح الشاهد ↗":""}</span></div></div>`;
         gr.insertAdjacentHTML("beforeend",h);if(over()){gr.lastElementChild.remove();if(!gr.children.length)gr.parentElement.remove();np();gr=start(true);gr.insertAdjacentHTML("beforeend",h)}})})};
   const pal=["#0e7466","#2f6fb3","#7a4fb3","#b36a1f","#1f8a5c","#c0392b","#4a5b57","#0b5f8a","#8a3b6b","#3b6b8a"];
   D.units.forEach((u,ui)=>{uT=u.t;uC=u.color||pal[ui%pal.length];const P=u.parts||[u];
