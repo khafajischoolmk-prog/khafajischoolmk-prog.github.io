@@ -1558,15 +1558,18 @@ function jpegPdf(pages,title){
   const push=x=>{const b=typeof x==="string"?enc.encode(x):x;parts.push(b);len+=b.length};
   const obj=(n,f)=>{offs[n]=len;push(n+" 0 obj\n");f();push("\nendobj\n")};
   const hex=s=>"<FEFF"+[...s].map(c=>c.charCodeAt(0).toString(16).padStart(4,"0")).join("")+">";
-  const n=pages.length;const pid=k=>4+k*3;const total=3+n*3;
-  push("%PDF-1.4\n");
+  const n=pages.length;const pid=k=>4+k*3;let total=3+n*3;
+  const ann=pages.map(p=>(p.links||[]).map(l=>({l,id:++total})));
+  const uri=u=>String(u).replace(/[^\x21-\x7e]/g,c=>encodeURIComponent(c)).replace(/[()\\]/g,c=>"\\"+c);
+  push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
   obj(1,()=>push("<< /Type /Catalog /Pages 2 0 R >>"));
   obj(2,()=>push(`<< /Type /Pages /Kids [${pages.map((_,k)=>pid(k)+" 0 R").join(" ")}] /Count ${n} >>`));
   obj(3,()=>push(`<< /Title ${hex(title||"")} /Producer (School site) >>`));
   pages.forEach((p,k)=>{const a=pid(k);const PW=p.land?841.89:595.28,PH=p.land?595.28:841.89;const cs=`q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
-    obj(a,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${a+1} 0 R >> >> /Contents ${a+2} 0 R${(p.links||[]).length?` /Annots [${p.links.map(l=>`<< /Type /Annot /Subtype /Link /Rect [${l.x.toFixed(1)} ${l.y.toFixed(1)} ${(l.x+l.w).toFixed(1)} ${(l.y+l.h).toFixed(1)}] /Border [0 0 0] /A << /S /URI /URI (${l.u.replace(/[^\x21-\x7e]/g,c=>encodeURIComponent(c)).replace(/[()\\]/g,c=>"\\"+c)}) >> >>`).join(" ")}]`:""} >>`));
+    obj(a,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${a+1} 0 R >> >> /Contents ${a+2} 0 R${ann[k].length?` /Annots [${ann[k].map(x=>x.id+" 0 R").join(" ")}]`:""} >>`));
     obj(a+1,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`);push(p.jpg);push("\nendstream")});
-    obj(a+2,()=>push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`))});
+    obj(a+2,()=>push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    ann[k].forEach(({l,id})=>obj(id,()=>push(`<< /Type /Annot /Subtype /Link /P ${a} 0 R /F 4 /Rect [${l.x.toFixed(1)} ${l.y.toFixed(1)} ${(l.x+l.w).toFixed(1)} ${(l.y+l.h).toFixed(1)}] /Border [0 0 0] /H /I /A << /Type /Action /S /URI /URI (${uri(l.u)}) >> >>`)))});
   const x=len;
   let xr=`xref\n0 ${total+1}\n0000000000 65535 f \n`;for(let k=1;k<=total;k++)xr+=String(offs[k]).padStart(10,"0")+" 00000 n \n";
   push(xr+`trailer\n<< /Size ${total+1} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${x}\n%%EOF`);
@@ -2195,40 +2198,6 @@ function preview(box,el){box.innerHTML="";const sc=document.createElement("div")
   const fit=()=>{const w=box.clientWidth-24;const k=Math.min(1,w/794);sc.style.transform=`scale(${k})`;sc.style.width="794px";sc.style.height=(1123*k)+"px";sc.style.marginInline="auto"};
   fit();const ro=new ResizeObserver(fit);ro.observe(box);cleanup.push(()=>ro.disconnect())}
 async function elToPdf(el,name){return elsToPdf([el],name)}
-async function elsToPdf(els,name){
-  els=pdfPrep(els);await sigPick(els);(els||[]).forEach(e=>sigFill(e));
-  if(!window.html2canvas)throw new Error("لم تُحمَّل أداة إنشاء PDF. أعد فتح الصفحة.");
-  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-  const pages=[];
-  for(const el of els){
-    const idx=[...$("#stage").children].indexOf(el);
-    const cv=await html2canvas(el,{scale:els.length>8?2.2:3.2,backgroundColor:"#ffffff",logging:false,width:794,height:1123,windowWidth:900,
-      onclone:doc=>{pdfCrisp(doc);const s=doc.getElementById("stage");if(s){s.style.left="0px";s.style.top="0px";[...s.children].forEach((c,k)=>{if(k!==idx)c.style.display="none"})}}});
-    const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",els.length>8?0.9:0.96));
-    pages.push({jpg:new Uint8Array(await blob.arrayBuffer()),w:cv.width,h:cv.height});
-  }
-  const pdf=jpegPdf(pages,name.replace(/\.pdf$/,""));if(window._pdfHook){const h=window._pdfHook;window._pdfHook=null;return h(pdf,name)}await saveFile(name,pdf);
-}
-function jpegPdf(pages,title){
-  const enc=new TextEncoder();const parts=[];const offs=[];let len=0;
-  const push=x=>{const b=typeof x==="string"?enc.encode(x):x;parts.push(b);len+=b.length};
-  const obj=(n,f)=>{offs[n]=len;push(n+" 0 obj\n");f();push("\nendobj\n")};
-  const hex=s=>"<FEFF"+[...s].map(c=>c.charCodeAt(0).toString(16).padStart(4,"0")).join("")+">";
-  const n=pages.length;const pid=k=>4+k*3;const total=3+n*3;
-  push("%PDF-1.4\n");
-  obj(1,()=>push("<< /Type /Catalog /Pages 2 0 R >>"));
-  obj(2,()=>push(`<< /Type /Pages /Kids [${pages.map((_,k)=>pid(k)+" 0 R").join(" ")}] /Count ${n} >>`));
-  obj(3,()=>push(`<< /Title ${hex(title||"")} /Producer (School site) >>`));
-  const cs="q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
-  pages.forEach((p,k)=>{const a=pid(k);
-    obj(a,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${a+1} 0 R >> >> /Contents ${a+2} 0 R >>`));
-    obj(a+1,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`);push(p.jpg);push("\nendstream")});
-    obj(a+2,()=>push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`))});
-  const x=len;
-  let xr=`xref\n0 ${total+1}\n0000000000 65535 f \n`;for(let k=1;k<=total;k++)xr+=String(offs[k]).padStart(10,"0")+" 00000 n \n";
-  push(xr+`trailer\n<< /Size ${total+1} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${x}\n%%EOF`);
-  return new Blob(parts,{type:"application/pdf"});
-}
 const colL=n=>{let s="";n++;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
 const thin={style:"thin",color:{argb:"FF7F9591"}};const box4={top:thin,left:thin,bottom:thin,right:thin};
 function xlHeader(wb,ws,lastCol,lines){
