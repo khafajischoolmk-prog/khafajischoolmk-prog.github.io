@@ -947,7 +947,7 @@ input:focus,select:focus,textarea:focus{border-color:#0e7466;outline:none;box-sh
 "use strict";
 const TOKEN=(new URLSearchParams(location.search).get("t")||"").replace(/[^A-Za-z0-9_-]/g,"");
 const APP_URL=(location.origin+location.pathname.replace(/index\.html$/,""));
-const ASSET_VER="53f65d952961|admjs:222e8f63,sgjs:2132ebb2,nfjs:213cc279,grjs:2130798f,tbjs:213694f3,exjs:213e1ab4,qbjs:461136c4,ac_aRecStat:21896358,ac_aPerfEv:218f168c,ac_aAtt:ab653853,ac_aRoster:f2199d10,ac_aSheets:1c88dba1,ac_aCalendar:f4fb7941,ac_aSettings:209s0001,ac_aAbsReport:2150051b,ac_aWorksReports:213ae905,ac_aAudit:213fb508,ac_aLinks:4c8d0daa,ac_aDuty:2141076b,ac_aContacts:213081fc,ac_aParents:21849799,ac_aAccounts:21372e51,ac_aEvidence:6950bed9,ac_aEvAll:d800e7c0,ac_aSupWorks:255b2876,ac_aTT:202g0001,ac_aVq:164ffad2,ac_aStaff:749dfc6f,ac_aStuAbsRep:9e837f43,ac_aTchAbsRep:aa2cbf40,ac_aWeekSum:194b0002,ac_aDataQuality:8905602d,ac_aLateRep:b3ac4934,ac_aAbsFilter:882bf26b,ac_aAbsStats:fca81f78,ac_aAbsImport:bafb4bf6,ac_aCirc:ba3a2987,ac_aAssign:213fb7d6,ac_aResults:217e0001,ac_aDash:21750c2f,ac_aRepeat:56402c72,ac_aExams:3de234e1,ac_aLate:45032aef,ac_aLeave:6e9f8de0,ac_aVisits:217ef2ad,ac_aWarn:217cdb60,ac_aNoexc:2171d41f,ac_aPForms:206p0001,ac_aHealth:597b2f81,ac_aStuFile:217ba1f2,ac_aPlans:21764159,ac_aCVisit:1668d1bc,ac_aMeet:d90ed5ec,ac_aActs:8b1fa865,ac_aKpi:4b9fb6f4,ac_aTermRep:adf9da81,ac_aSecLog:9907dfe4,ac_aMaint:2f0c7caf,ac_aSigSet:a0a685cb,ac_aBeh:2171e3fe,ac_aRefs:21794c2c,ac_aNoorChk:acec9766,ac_aForms:2182c15f,ac_aShSubs:213c61a8,ac_aStuData:3bb03d83";
+const ASSET_VER="53f65d952961|admjs:9f603fe,sgjs:2132ebb2,nfjs:213cc279,grjs:2130798f,tbjs:213694f3,exjs:213e1ab4,qbjs:461136c4,ac_aRecStat:9963584,ac_aPerfEv:9f168cc,ac_aAtt:9ab6538,ac_aRoster:9f2199d,ac_aSheets:91c88db,ac_aCalendar:9eccc3a,ac_aSettings:97a88ce,ac_aAbsReport:905164c,ac_aWorksReports:9ae905d,ac_aAudit:9fb5087,ac_aLinks:94c8d0d,ac_aDuty:9972066,ac_aContacts:9081fcb,ac_aParents:9497992,ac_aAccounts:972e516,ac_aEvidence:96950be,ac_aEvAll:9d800e7,ac_aSupWorks:9255b28,ac_aTT:9e11d21,ac_aVq:9164ffa,ac_aStaff:9749dfc,ac_aStuAbsRep:99e837f,ac_aTchAbsRep:9aa2cbf,ac_aWeekSum:9085e05,ac_aDataQuality:9890560,ac_aLateRep:9b3ac49,ac_aAbsFilter:9882bf2,ac_aAbsStats:9fca81f,ac_aAbsImport:9bafb4b,ac_aCirc:9ba3a29,ac_aAssign:9fb7d68,ac_aResults:92aaa2c,ac_aDash:950c2fc,ac_aRepeat:956402c,ac_aExams:98da503,ac_aLate:945032a,ac_aLeave:96e9f8d,ac_aVisits:9ef2ad4,ac_aWarn:9cdb60f,ac_aNoexc:91d41f9,ac_aPForms:9ed8f94,ac_aHealth:9597b2f,ac_aStuFile:9ba1f2d,ac_aPlans:9641595,ac_aCVisit:91668d1,ac_aMeet:9d90ed5,ac_aActs:98b1fa8,ac_aKpi:94b9fb6,ac_aTermRep:941e26b,ac_aSecLog:99907df,ac_aMaint:92f0c7c,ac_aSigSet:9a0a685,ac_aBeh:91e3fe3,ac_aRefs:994c2ca,ac_aNoorChk:9acec97,ac_aForms:92c15f7,ac_aShSubs:9c61a84,ac_aStuData:915e04e";
 const AVK=(()=>{const o={};const p=String(ASSET_VER||"").split("|")[1];if(p)p.split(",").forEach(x=>{const i=x.indexOf(":");if(i>0)o[x.slice(0,i)]=x.slice(i+1)});return o})();const avOf=k=>AVK[k]||ASSET_VER;
 /* تخزين ملفات الواجهة في IndexedDB (مساحة أكبر من localStorage) مع الرجوع لـ localStorage */
 const ASSET_MEM={};let ASSET_DB=null;
@@ -1071,13 +1071,14 @@ function tSel(id,sel){const c=curTeacher();if(!c)return `<select id="${id}">${te
 
 const auth=()=>S.role==="admin"?{sid:S.sid}:S.role==="teacher"?{token:TOKEN}:{teacherId:LS.get("tch")||""};
 
-function isStudyDay(d){const c=S.cal;if(!c)return false;
+function isRemoteDay(d){const c=S.cal;return !!c&&(c.remote||[]).some(x=>d>=x.from&&d<=x.to)}
+function isStudyDay(d){const c=S.cal;if(!c)return false;if(isRemoteDay(d))return false;
   if((c.extraOff||[]).some(x=>x.date===d))return false;
   if((c.extraDays||[]).some(x=>x.date===d))return true;
   if(d<c.start||d>c.end)return false;
   if(!(c.weekdays||[]).includes(dObj(d).getUTCDay()))return false;
   return !(c.holidays||[]).some(h=>d>=h.from&&d<=h.to)}
-function holidayName(d){const c=S.cal;if(!c)return"";const x=(c.extraOff||[]).find(x=>x.date===d);if(x)return x.name||"إجازة";
+function holidayName(d){const c=S.cal;if(!c)return"";{const r=(c.remote||[]).find(x=>d>=x.from&&d<=x.to);if(r)return "دوام عن بعد"+(r.name&&r.name!=="دوام عن بعد"?" – "+r.name:"")}const x=(c.extraOff||[]).find(x=>x.date===d);if(x)return x.name||"إجازة";
   const h=(c.holidays||[]).find(h=>d>=h.from&&d<=h.to);if(h)return h.name;
   if(d<c.start||d>c.end)return"خارج العام الدراسي";return"ليس يوم دوام"}
 
@@ -1442,7 +1443,7 @@ function viewLate(v){
   const draw=()=>{if(!alive)return;const head=head0();
     if(!st.me){v.innerHTML=`<section class="panel">${head}<div class="empty">اختر اسمك من القائمة لبدء تسجيل المتأخرين.</div></section>`;bindHead();return}
     if(!D){v.innerHTML=`<section class="panel">${head}<div class="empty ld" role="status"><span class="ldl"><span></span></span><b>جارٍ التحميل…</b></div></section>`;bindHead();return}
-    if(!isStudyDay(todayStr())){v.innerHTML=`<section class="panel">${head}<div class="note amber">اليوم ليس يوم دوام.</div></section>`;bindHead();return}
+    if(!isStudyDay(todayStr())){v.innerHTML=`<section class="panel">${head}<div class="note amber">${isRemoteDay(todayStr())?`اليوم ${esc(holidayName(todayStr()))}؛ لا يلزم تسجيل الغياب من المعلمين، ويبقى متاحًا للإدارة.`:"اليوم ليس يوم دوام."}</div></section>`;bindHead();return}
     const q=norm(st.q||""),have=new Set(D.list.map(x=>x.sid));
     const pool=S.students.filter(s=>(!st.g||s.g==st.g)&&(!st.c||s.c==st.c)&&(!q||norm(s.n).includes(q))).sort((a,b)=>a.g-b.g||a.c-b.c||coll.compare(a.n,b.n)).slice(0,(q||st.c)?80:0);
     const nw=D.list.filter(x=>!x.wa&&x.ph);
