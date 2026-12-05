@@ -1492,11 +1492,10 @@ function viewTrans(v){const tok=S.role==="teacher"?TOKEN:((WK.get()||{}).token||
      <div class="hint">عبّئ الجزء الخاص بالمعلم في الاستمارة ثم أرسلها؛ تصل إلى وكيل شؤون الطلاب في الموقع، وتتابع هنا ما اتُّخذ من إجراء وتطبع الاستمارة كاملة.</div>
      <div id="trF"></div>
      ${L.length?L.map(x=>{const r=x.data||{},st=TR_ST[x.st||"new"]||TR_ST.new;return `<div class="tr-row"><div><b>${esc(x.n)}</b> <span class="chip">${esc(classLabel(x.g,x.c))}</span> <span class="chip ${st[1]}">${st[0]}</span><small>${esc(hijri(x.d))} · ${esc(trSum(r))}</small>${r.vact?`<small>إجراء الوكيل: ${esc(r.vact)}</small>`:""}</div>
-       <div class="btns" style="margin:0"><button class="btn sec sm" data-trp="${x.id}">🖨️ طباعة الاستمارة</button>${(x.st||"new")==="new"?`<button class="btn sec sm" data-tre="${x.id}">تعديل</button><button class="btn sec sm" data-trd="${x.id}">حذف</button>`:""}</div></div>`}).join(""):`<div class="empty" style="margin-top:10px">لم تُرسل أي استمارة تحويل بعد.</div>`}</section>`;
+       <div class="btns" style="margin:0"><button class="btn sec sm" data-trp="${x.id}">🖨️ طباعة الاستمارة</button>${(x.st||"new")==="new"?`<button class="btn sec sm" data-tre="${x.id}">تعديل</button>`:""}</div></div>`}).join(""):`<div class="empty" style="margin-top:10px">لم تُرسل أي استمارة تحويل بعد.</div>`}</section>`;
     $("#trNew",v).onclick=()=>trTeacherForm($("#trF",v),tok,null,load,L);$("#trBl",v).onclick=e=>trPrint(e.currentTarget,null);
     $$("[data-trp]",v).forEach(b=>b.onclick=()=>trPrint(b,L.find(x=>x.id===b.dataset.trp)));
-    $$("[data-tre]",v).forEach(b=>b.onclick=()=>trTeacherForm($("#trF",v),tok,L.find(x=>x.id===b.dataset.tre),load,L));
-    $$("[data-trd]",v).forEach(b=>b.onclick=()=>{if(!confirm("حذف هذه الاستمارة؟"))return;busyBtn(b,()=>api("teacherTrDel",tok,b.dataset.trd).then(()=>{toast("حُذفت الاستمارة.","ok");load()}))})};
+    $$("[data-tre]",v).forEach(b=>b.onclick=()=>trTeacherForm($("#trF",v),tok,L.find(x=>x.id===b.dataset.tre),load,L))};
   load()}
 function trTeacherForm(box,tok,x,done,ALL){const r=(x&&x.data)||{};const today=todayStr();
   const cls=[...new Map((S.students||[]).filter(s=>s.a!==false).map(s=>[s.g+"-"+s.c,[s.g,s.c]])).values()].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
@@ -1551,9 +1550,10 @@ function aTrans(av){let alive=true;cleanup.push(()=>{alive=false});const st=S._t
     av.innerHTML=`<section class="panel"><div class="ph"><h2>تحويلات الطلاب من المعلمين</h2><button class="btn sec" id="trBl">🖨️ نموذج فارغ</button></div><div class="hint" style="margin:-4px 0 8px">استمارات تحويل الطلاب التي يرسلها المعلمون من حساباتهم.</div>
      <div class="segs sm" id="trFl">${[["new","جديدة"],["dep","عالجها الوكيل"],["cns","لدى الموجه الطلابي"],["done","مغلقة"],["all","الكل"]].map(([k,l])=>`<button data-f="${k}" aria-current="${st.f===k}">${l}${k!=="all"?` (${cnt(k)})`:` (${all.length})`}</button>`).join("")}</div>
      ${L.length?L.map(x=>{const r=x.data||{},s=TR_ST[x.st||"new"]||TR_ST.new;return `<div class="tr-row"><div><b>${esc(x.n)}</b> <span class="chip">${esc(classLabel(x.g,x.c))}</span> <span class="chip ${s[1]}">${s[0]}</span><small>${esc(hijri(x.d))} · المعلم: ${esc(r.tn||x.by)}</small><small>${esc(trSum(r))}</small></div>
-       <div class="btns" style="margin:0"><button class="btn sm" data-tro="${x.id}">فتح ومعالجة</button><button class="btn sec sm" data-trp="${x.id}">🖨️ طباعة</button></div></div>`}).join(""):`<div class="empty" style="margin-top:10px">لا توجد استمارات في هذا التصنيف.</div>`}</section>`;
+       <div class="btns" style="margin:0"><button class="btn sm" data-tro="${x.id}">فتح ومعالجة</button><button class="btn sec sm" data-trp="${x.id}">🖨️ طباعة</button><button class="btn sec sm" data-trdel="${x.id}" style="color:#b3261e">حذف</button></div></div>`}).join(""):`<div class="empty" style="margin-top:10px">لا توجد استمارات في هذا التصنيف.</div>`}</section>`;
     $$("#trFl [data-f]",av).forEach(b=>b.onclick=()=>{st.f=b.dataset.f;draw(D)});$("#trBl",av).onclick=e=>trPrint(e.currentTarget,null);
     $$("[data-trp]",av).forEach(b=>b.onclick=()=>trPrint(b,all.find(x=>x.id===b.dataset.trp)));
+    $$("[data-trdel]",av).forEach(b=>b.onclick=()=>{const x=all.find(y=>y.id===b.dataset.trdel);if(!confirm(`حذف استمارة تحويل الطالب «${x.n}» نهائيًا؟\nستُحذف من عند الجميع بما فيهم المعلم، ولا يمكن استرجاعها.`))return;busyBtn(b,()=>api("adminTrDel",S.sid,x.id).then(()=>{toast("حُذفت الاستمارة من عند الجميع.","ok");load()}))});
     $$("[data-tro]",av).forEach(b=>b.onclick=()=>trAdminOpen(all.find(x=>x.id===b.dataset.tro),D,load))};
   load()}
 function trAdminOpen(x,D,done){const r=x.data||{};const g=trSug(x,D.list);const bg=document.createElement("div");bg.className="mdl-bg";
