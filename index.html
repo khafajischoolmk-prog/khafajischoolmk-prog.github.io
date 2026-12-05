@@ -1443,7 +1443,7 @@ ICON.trans='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 .tr-row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-inline-start:5px solid var(--teal);border-radius:14px;background:var(--surface);margin-top:8px}.tr-row b{font-size:1rem}.tr-row small{display:block;color:var(--muted);line-height:1.6}
 .trp{font-size:calc(14.2px*var(--k,1));line-height:1.75;color:#111}.trp .box{border:1.6px solid #222;border-radius:22px;padding:10px 18px 12px}.trp h4{text-align:center;margin:0 0 2px;font-size:1.45em;text-decoration:underline;text-underline-offset:6px}
 .trp .u{font-weight:800;text-decoration:underline;text-underline-offset:4px;margin:6px 0 2px}.trp .ln{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}.trp .ck{white-space:nowrap}.trp .tpl .ck{white-space:normal}.trp .ck i{font-style:normal;font-family:"Segoe UI Symbol","DejaVu Sans",sans-serif;font-size:1.08em;margin-inline-end:3px}
-.trp .fill{white-space:nowrap;border-bottom:1.3px dotted #333;padding:0 6px;min-width:90px;display:inline-block;font-weight:700}.trp .fill.w{min-width:240px}.trp .sep{border-top:1.6px solid #222;margin:12px -18px}.trp .t2{text-align:center;font-weight:800;font-size:1.15em;text-decoration:underline;text-underline-offset:5px;margin:4px 0}
+.trp .fill{white-space:nowrap;border-bottom:1.3px dotted #333;padding:0 6px;min-width:90px;display:inline-block;font-weight:700}.trp .fill.w{min-width:240px}.trp .fill.t{white-space:normal;display:inline;line-height:2}.trp .sep{border-top:1.6px solid #222;margin:12px -18px}.trp .t2{text-align:center;font-weight:800;font-size:1.15em;text-decoration:underline;text-underline-offset:5px;margin:4px 0}
 .trp .dgb{display:inline-flex;gap:6px;vertical-align:middle}.trp .dgb span{display:inline-flex;width:26px;height:24px;border:1.3px solid #222;align-items:center;justify-content:center;font-weight:800}.trp .dgb span.on{background:#222;color:#fff}.trp .nt{font-size:.78em;font-weight:800;text-decoration:underline;margin-top:6px}`;document.head.appendChild(s)})();
 
 const trCk=(on,t)=>`<span class="ck"><i>${on?"☑":"☐"}</i>${t}</span>`;
@@ -1467,14 +1467,14 @@ function trFormHTML(x){x=x||{blank:1,data:{},n:"",d:""};const r=x.data||{};const
   <div class="t2">الإجراء التربوي العلاجي لتعديل السلوك</div>
   <div class="u">خاص بالوكيل:</div>
   <div class="ln">${TR_VA.map((t,i)=>trCk(trHas(r.va,i),t)).join("")}${trCk(!!r.vo,`أخرى تذكر <span class="fill w">${esc(r.vo||"")}</span>`)}</div>
-  <div class="ln"><span>الإجراء المتخذ: <span class="fill" style="min-width:520px">${esc(r.vact||"")}</span></span></div>
-  <div class="ln" style="margin-top:4px"><span>وكيل شؤون الطلاب: <span class="fill w">${esc(r.vBy||"")}</span></span><span>التوقيع: <span class="fill">&nbsp;</span></span><span>التاريخ: <span class="fill">${trD(r.vAt?String(r.vAt).slice(0,10):"")}</span></span></div>
+  <div class="ln"><span>الإجراء المتخذ: <span class="fill t" style="min-width:520px">${esc(r.vact||"")}</span></span></div>
+  <div class="ln" style="margin-top:4px"><span>وكيل شؤون الطلاب: <span class="fill w">${esc(r.vBy||r.rBy||"")}</span></span><span>التوقيع: <span class="fill">&nbsp;</span></span><span>التاريخ: <span class="fill">${trD(r.vAt?String(r.vAt).slice(0,10):"")}</span></span></div>
   <div class="sep"></div>
   <div class="t2">الأساليب التربوية (تصنيف الحالة)</div>
   <div class="u">خاص بالموجه الطلابي:</div>
   <div class="ln">${TR_CA.map((t,i)=>trCk(trHas(r.ca,i),t)).join("")}${trCk(!!r.co,`أخرى تذكر <span class="fill w">${esc(r.co||"")}</span>`)}</div>
-  <div class="ln"><span>الأسلوب المتخذ للحالة: <span class="fill" style="min-width:480px">${esc(r.cact||"")}</span></span></div>
-  <div class="ln" style="margin-top:4px"><span>الموجه الطلابي/ <span class="fill w">${esc(r.cBy||"")}</span></span><span>التوقيع: <span class="fill">&nbsp;</span></span><span>التاريخ: <span class="fill">${trD(r.cAt?String(r.cAt).slice(0,10):"")}</span></span></div>
+  <div class="ln"><span>الأسلوب المتخذ للحالة: <span class="fill t" style="min-width:480px">${esc(r.cact||"")}</span></span></div>
+  <div class="ln" style="margin-top:4px"><span>الموجه الطلابي/ <span class="fill w">${esc(r.cBy||r.cToN||"")}</span></span><span>التوقيع: <span class="fill">&nbsp;</span></span><span>التاريخ: <span class="fill">${trD(r.cAt?String(r.cAt).slice(0,10):"")}</span></span></div>
   </div></div>${wrFoot("استمارة تحويل طالب"+(s.n?" – "+s.n:""),1,1)}</div>`)}
 function trPrint(btn,x){busyBtn(btn,()=>elToPdf(trFormHTML(x),x?`استمارة تحويل – ${x.n}.pdf`:"استمارة تحويل طالب (فارغة).pdf"))}
 
@@ -1482,6 +1482,16 @@ function trTpCheck(o,today){const D=[1,2,3,4].map(i=>o["tp"+i]||"");
   for(let i=1;i<4;i++)if(D[i]&&!D[i-1])return `لا يُتخذ ${TR_TP[i][0]} قبل ${TR_TP[i-1][0]}.`;
   const ds=D.filter(Boolean);for(let i=1;i<ds.length;i++)if(ds[i]<=ds[i-1])return ds[i]===ds[i-1]?"لا يُتخذ أكثر من إجراء في اليوم الواحد لنفس الطالب؛ اجعل لكل إجراء يومًا مختلفًا.":"تواريخ الإجراءات يجب أن تكون متتابعة: الأول ثم الثاني ثم الثالث ثم الرابع.";
   if(ds.some(d=>d>today))return "لا يمكن أن يكون تاريخ الإجراء بعد اليوم.";return ""}
+function trProgHTML(x){const r=x.data||{},k=x.st||"new";const ord={new:0,dep:1,cns:2,done:3}[k];const toC=trHas(r.va,3);
+  const steps=[["أُرسلت إلى الوكيل",hijri(x.d),1],["استلمها الوكيل"+(r.rBy?" "+r.rBy:""),r.rAt?hijri(String(r.rAt).slice(0,10)):"",!!r.rBy],["عالجها وكيل شؤون الطلاب",r.vAt?hijri(String(r.vAt).slice(0,10)):"",!!r.vBy]].concat(toC||r.cBy?[["أُحيلت إلى الموجه الطلابي"+(r.cToN?" "+r.cToN:""),"",ord>=2],["أُغلقت الحالة",r.cAt?hijri(String(r.cAt).slice(0,10)):"",k==="done"]]:[]);
+  const done=i=>!!steps[i][2];
+  const lst=(a,L,o)=>{const v=(a||[]).map(i=>L[+i]).filter(Boolean);if(o)v.push(o);return v.length?`<ul style="margin:4px 0;padding-inline-start:1.3em;line-height:1.8">${v.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""};
+  return `<div class="tr-prog tr-sec" style="margin-top:4px;border-inline-start:5px solid var(--teal)">
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${steps.map((s,i)=>`<span class="chip ${done(i)?"ok":""}">${done(i)?"✔":"○"} ${s[0]}${done(i)&&s[1]?` – ${esc(s[1])}`:""}</span>`).join("")}</div>
+   <div><b>إجراءاتك:</b> ${TR_TP.map(([a,b,dt],i)=>{const v=r["tp"+(i+1)];return v?`${a}${v!=="1"?` (${esc(hijri(v))})`:""}`:""}).filter(Boolean).join("، ")||"—"}</div>
+   ${r.vBy?`<div style="margin-top:6px"><b>إجراء وكيل شؤون الطلاب</b> <small style="color:var(--muted)">(${esc(r.vBy)})</small>${lst(r.va,TR_VA,r.vo)}${r.vact?`<div>${esc(r.vact)}</div>`:""}</div>`:`<div class="hint" style="margin-top:6px">لم يتخذ الوكيل إجراءً بعد.</div>`}
+   ${r.cBy?`<div style="margin-top:6px"><b>إجراء الموجه الطلابي</b> <small style="color:var(--muted)">(${esc(r.cBy)})</small>${lst(r.ca,TR_CA,r.co)}${r.cact?`<div>${esc(r.cact)}</div>`:""}</div>`:toC?`<div class="hint" style="margin-top:6px">الحالة لدى الموجه الطلابي.</div>`:""}
+   <div class="hint" style="margin-top:6px">طباعة الاستمارة المعبأة من صلاحية الإدارة؛ يمكنك طباعة النموذج الفارغ فقط.</div></div>`}
 /* ----- واجهة المعلم ----- */
 function viewTrans(v){const tok=S.role==="teacher"?TOKEN:((WK.get()||{}).token||"");if(!tok)return viewWorks(v,"trans");
   let alive=true;cleanup.push(()=>{alive=false});
@@ -1489,12 +1499,12 @@ function viewTrans(v){const tok=S.role==="teacher"?TOKEN:((WK.get()||{}).token||
     api("teacherTrList",tok).then(D=>{if(alive)draw(D)}).catch(e=>{if(alive)v.innerHTML=`<div class="panel"><div class="note red">${esc(e.message)}</div></div>`})};
   const draw=D=>{const L=(D.list||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
     v.innerHTML=`<section class="panel"><div class="ph"><h2>تحويل طالب إلى وكيل شؤون الطلاب</h2><div class="btns" style="margin:0"><button class="btn sec" id="trBl">🖨️ نموذج فارغ</button><button class="btn" id="trNew">+ تحويل طالب</button></div></div>
-     <div class="hint">عبّئ الجزء الخاص بالمعلم في الاستمارة ثم أرسلها؛ تصل إلى وكيل شؤون الطلاب في الموقع، وتتابع هنا ما اتُّخذ من إجراء وتطبع الاستمارة كاملة.</div>
+     <div class="hint">عبّئ الجزء الخاص بالمعلم في الاستمارة ثم أرسلها؛ تصل إلى وكيل شؤون الطلاب في الموقع، وتتابع هنا تقدم الحالة والإجراءات المتخذة.</div>
      <div id="trF"></div>
-     ${L.length?L.map(x=>{const r=x.data||{},st=TR_ST[x.st||"new"]||TR_ST.new;return `<div class="tr-row"><div><b>${esc(x.n)}</b> <span class="chip">${esc(classLabel(x.g,x.c))}</span> <span class="chip ${st[1]}">${st[0]}</span><small>${esc(hijri(x.d))} · ${esc(trSum(r))}</small>${r.vact?`<small>إجراء الوكيل: ${esc(r.vact)}</small>`:""}</div>
-       <div class="btns" style="margin:0"><button class="btn sec sm" data-trp="${x.id}">🖨️ طباعة الاستمارة</button>${(x.st||"new")==="new"?`<button class="btn sec sm" data-tre="${x.id}">تعديل</button>`:""}</div></div>`}).join(""):`<div class="empty" style="margin-top:10px">لم تُرسل أي استمارة تحويل بعد.</div>`}</section>`;
+     ${L.length?L.map(x=>{const r=x.data||{},st=TR_ST[x.st||"new"]||TR_ST.new;return `<div class="tr-row"><div><b>${esc(x.n)}</b> <span class="chip">${esc(classLabel(x.g,x.c))}</span> <span class="chip ${st[1]}">${st[0]}</span><small>${esc(hijri(x.d))} · ${esc(trSum(r))}</small></div>
+       <div class="btns" style="margin:0"><button class="btn sec sm" data-trv="${x.id}">📋 التقدم والإجراءات</button>${(x.st||"new")==="new"&&!r.rBy?`<button class="btn sec sm" data-tre="${x.id}">تعديل</button>`:""}</div></div>`}).join(""):`<div class="empty" style="margin-top:10px">لم تُرسل أي استمارة تحويل بعد.</div>`}</section>`;
     $("#trNew",v).onclick=()=>trTeacherForm($("#trF",v),tok,null,load,L);$("#trBl",v).onclick=e=>trPrint(e.currentTarget,null);
-    $$("[data-trp]",v).forEach(b=>b.onclick=()=>trPrint(b,L.find(x=>x.id===b.dataset.trp)));
+    $$("[data-trv]",v).forEach(b=>b.onclick=()=>{const row=b.closest(".tr-row");const o=row.nextElementSibling;if(o&&o.classList.contains("tr-prog")){o.remove();return}row.insertAdjacentHTML("afterend",trProgHTML(L.find(x=>x.id===b.dataset.trv)))});
     $$("[data-tre]",v).forEach(b=>b.onclick=()=>trTeacherForm($("#trF",v),tok,L.find(x=>x.id===b.dataset.tre),load,L))};
   load()}
 function trTeacherForm(box,tok,x,done,ALL){const r=(x&&x.data)||{};const today=todayStr();
@@ -1549,33 +1559,33 @@ function aTrans(av){let alive=true;cleanup.push(()=>{alive=false});const st=S._t
     const cnt=k=>all.filter(x=>(x.st||"new")===k).length;const L=st.f==="all"?all:all.filter(x=>(x.st||"new")===st.f);
     av.innerHTML=`<section class="panel"><div class="ph"><h2>تحويلات الطلاب من المعلمين</h2><button class="btn sec" id="trBl">🖨️ نموذج فارغ</button></div><div class="hint" style="margin:-4px 0 8px">استمارات تحويل الطلاب التي يرسلها المعلمون من حساباتهم.</div>
      <div class="segs sm" id="trFl">${[["new","جديدة"],["dep","عالجها الوكيل"],["cns","لدى الموجه الطلابي"],["done","مغلقة"],["all","الكل"]].map(([k,l])=>`<button data-f="${k}" aria-current="${st.f===k}">${l}${k!=="all"?` (${cnt(k)})`:` (${all.length})`}</button>`).join("")}</div>
-     ${L.length?L.map(x=>{const r=x.data||{},s=TR_ST[x.st||"new"]||TR_ST.new;return `<div class="tr-row"><div><b>${esc(x.n)}</b> <span class="chip">${esc(classLabel(x.g,x.c))}</span> <span class="chip ${s[1]}">${s[0]}</span><small>${esc(hijri(x.d))} · المعلم: ${esc(r.tn||x.by)}</small><small>${esc(trSum(r))}</small></div>
+     ${L.length?L.map(x=>{const r=x.data||{},s=TR_ST[x.st||"new"]||TR_ST.new;return `<div class="tr-row"><div><b>${esc(x.n)}</b> <span class="chip">${esc(classLabel(x.g,x.c))}</span> <span class="chip ${s[1]}">${s[0]}</span><small>${esc(hijri(x.d))} · المعلم: ${esc(r.tn||x.by)}${r.rBy?` · المستلم: ${esc(r.rBy)}`:""}${r.cToN?` · الموجه: ${esc(r.cToN)}`:""}</small><small>${esc(trSum(r))}</small></div>
        <div class="btns" style="margin:0"><button class="btn sm" data-tro="${x.id}">فتح ومعالجة</button><button class="btn sec sm" data-trp="${x.id}">🖨️ طباعة</button><button class="btn sec sm" data-trdel="${x.id}" style="color:#b3261e">حذف</button></div></div>`}).join(""):`<div class="empty" style="margin-top:10px">لا توجد استمارات في هذا التصنيف.</div>`}</section>`;
     $$("#trFl [data-f]",av).forEach(b=>b.onclick=()=>{st.f=b.dataset.f;draw(D)});$("#trBl",av).onclick=e=>trPrint(e.currentTarget,null);
     $$("[data-trp]",av).forEach(b=>b.onclick=()=>trPrint(b,all.find(x=>x.id===b.dataset.trp)));
     $$("[data-trdel]",av).forEach(b=>b.onclick=()=>{const x=all.find(y=>y.id===b.dataset.trdel);if(!confirm(`حذف استمارة تحويل الطالب «${x.n}» نهائيًا؟\nستُحذف من عند الجميع بما فيهم المعلم، ولا يمكن استرجاعها.`))return;busyBtn(b,()=>api("adminTrDel",S.sid,x.id).then(()=>{toast("حُذفت الاستمارة من عند الجميع.","ok");load()}))});
     $$("[data-tro]",av).forEach(b=>b.onclick=()=>trAdminOpen(all.find(x=>x.id===b.dataset.tro),D,load))};
   load()}
-function trAdminOpen(x,D,done){const r=x.data||{};const g=trSug(x,D.list);const bg=document.createElement("div");bg.className="mdl-bg";
+function trAdminOpen(x,D,done){const r=x.data||{};const g=trSug(x,D.list);const CN=D.cns||[];if(!r.rBy&&D.role!=="موجه طلابي")api("adminTrAct",S.sid,x.id,"recv",{}).then(y=>{Object.assign(x,y)}).catch(()=>{});const bg=document.createElement("div");bg.className="mdl-bg";
   const showC=trHas(r.va,3)||x.st==="cns"||x.st==="done"&&(r.ca||[]).length;
   bg.innerHTML=`<div class="mdl" role="dialog" style="max-width:860px;width:96vw"><div class="ph"><h2>استمارة تحويل: ${esc(x.n)}</h2><button class="dx" aria-label="إغلاق">✕</button></div>
-   <div class="tr-sec"><h3>خاص بالمعلم – ${esc(r.tn||x.by)} · ${esc(hijri(x.d))}</h3><div><b>الطالب:</b> ${esc(x.n)} – ${esc(classLong(x.g,x.c))}</div><div><b>المشكلة:</b> ${esc(trSum(r))}</div>
+   <div class="tr-sec"><h3>خاص بالمعلم – ${esc(r.tn||x.by)} · ${esc(hijri(x.d))}</h3><div><b>الطالب:</b> ${esc(x.n)} – ${esc(classLong(x.g,x.c))}</div><div><b>الوكيل المستلم:</b> ${esc(r.rBy||(D.role!=="موجه طلابي"?D.me:"")||"—")}</div><div><b>المشكلة:</b> ${esc(trSum(r))}</div>
     <div><b>إجراءات المعلم:</b> ${TR_TP.map(([a,b,dt],i)=>{const v=r["tp"+(i+1)];return v?`${a}${dt&&v!=="1"?` (${esc(hijri(v))})`:""}`:""}).filter(Boolean).join("، ")||"—"}</div></div>
    <div class="tr-sec"><h3>خاص بالوكيل – الإجراء التربوي العلاجي لتعديل السلوك</h3>${trSugBox(g,"v")}<div class="tr-ck">${TR_VA.map((t,i)=>`<label><input type="checkbox" data-va="${i}" ${trHas(r.va,i)?"checked":""}><span>${t}</span></label>`).join("")}</div>
-    <label style="display:block;margin-top:8px">أخرى تذكر<input id="trVo" value="${esc(r.vo||"")}" maxlength="200"></label><label style="display:block;margin-top:6px">الإجراء المتخذ<textarea id="trVa" rows="2" maxlength="600">${esc(r.vact||"")}</textarea></label>
+    <label style="display:block;margin-top:8px">أخرى تذكر<input id="trVo" value="${esc(r.vo||"")}" maxlength="200"></label><label id="trToW" style="display:${trHas(r.va,3)?"block":"none"};margin-top:8px">إحالة الحالة إلى الموجه الطلابي<select id="trTo">${CN.length?(CN.length>1?`<option value="">اختر الموجه الطلابي</option>`:"")+CN.map(m=>`<option value="${m.id}" ${r.cTo===m.id?"selected":""}>${esc(m.n)}</option>`).join(""):`<option value="">لا يوجد موجه طلابي مضاف في الهيئة الإدارية</option>`}</select></label><label style="display:block;margin-top:6px">الإجراء المتخذ<textarea id="trVa" rows="2" maxlength="600">${esc(r.vact||"")}</textarea></label>
     ${r.vBy?`<div class="hint">آخر حفظ: ${esc(r.vBy)} – ${esc(hijri(String(r.vAt).slice(0,10)))}</div>`:""}
     <div class="btns" style="margin-top:8px"><button class="btn" id="trVs">حفظ إجراء الوكيل</button></div></div>
-   <div class="tr-sec" id="trCs" ${showC?"":'style="display:none"'}><h3>خاص بالموجه الطلابي – الأساليب التربوية (تصنيف الحالة)</h3>${trSugBox(g,"c")}<div class="tr-ck">${TR_CA.map((t,i)=>`<label><input type="checkbox" data-ca="${i}" ${trHas(r.ca,i)?"checked":""}><span>${t}</span></label>`).join("")}</div>
+   <div class="tr-sec" id="trCs" ${showC?"":'style="display:none"'}><h3>خاص بالموجه الطلابي – الأساليب التربوية (تصنيف الحالة)${r.cToN?` – ${esc(r.cToN)}`:""}</h3>${trSugBox(g,"c")}<div class="tr-ck">${TR_CA.map((t,i)=>`<label><input type="checkbox" data-ca="${i}" ${trHas(r.ca,i)?"checked":""}><span>${t}</span></label>`).join("")}</div>
     <label style="display:block;margin-top:8px">أخرى تذكر<input id="trCo" value="${esc(r.co||"")}" maxlength="200"></label><label style="display:block;margin-top:6px">الأسلوب المتخذ للحالة<textarea id="trCa" rows="2" maxlength="600">${esc(r.cact||"")}</textarea></label>
     <div class="btns" style="margin-top:8px"><button class="btn" id="trCsv">حفظ وإغلاق الحالة</button></div></div>
    <div class="btns" style="margin-top:12px;justify-content:space-between"><button class="btn sec" id="trPr">🖨️ طباعة الاستمارة</button>${x.st==="done"?`<button class="btn sec" id="trRo">إعادة فتح</button>`:""}</div></div>`;
   document.body.appendChild(bg);const close=()=>bg.remove();$(".dx",bg).onclick=close;bg.onclick=e=>{if(e.target===bg)close()};
-  $$("[data-va]",bg).forEach(c=>c.onchange=()=>{if(c.dataset.va==="3")$("#trCs",bg).style.display=c.checked?"":"none"});
+  $$("[data-va]",bg).forEach(c=>c.onchange=()=>{if(c.dataset.va==="3"){$("#trCs",bg).style.display=c.checked?"":"none";$("#trToW",bg).style.display=c.checked?"block":"none"}});
   const act=(b,a,o)=>busyBtn(b,()=>api("adminTrAct",S.sid,x.id,a,o).then(y=>{Object.assign(x,y);toast("تم الحفظ.","ok");close();done()}));
-  $("#trVs",bg).onclick=e=>act(e.currentTarget,"dep",{va:$$("[data-va]",bg).filter(c=>c.checked).map(c=>c.dataset.va),vo:$("#trVo",bg).value.trim(),vact:$("#trVa",bg).value.trim()});
+  $("#trVs",bg).onclick=e=>act(e.currentTarget,"dep",{va:$$("[data-va]",bg).filter(c=>c.checked).map(c=>c.dataset.va),vo:$("#trVo",bg).value.trim(),vact:$("#trVa",bg).value.trim(),to:$("#trTo",bg).value});
   $("#trCsv",bg).onclick=e=>act(e.currentTarget,"cns",{ca:$$("[data-ca]",bg).filter(c=>c.checked).map(c=>c.dataset.ca),co:$("#trCo",bg).value.trim(),cact:$("#trCa",bg).value.trim()});
   $("#trPr",bg).onclick=e=>trPrint(e.currentTarget,x);
-  $$("[data-sg]",bg).forEach(b=>b.onclick=()=>{if(g.none)return;if(b.dataset.sg==="v"){$$("[data-va]",bg).forEach(c=>c.checked=g.va.includes(c.dataset.va));$("#trVo",bg).value=g.vo;$("#trVa",bg).value=g.vact;$("#trCs",bg).style.display=g.va.includes("3")?"":"none"}
+  $$("[data-sg]",bg).forEach(b=>b.onclick=()=>{if(g.none)return;if(b.dataset.sg==="v"){$$("[data-va]",bg).forEach(c=>c.checked=g.va.includes(c.dataset.va));$("#trVo",bg).value=g.vo;$("#trVa",bg).value=g.vact;$("#trCs",bg).style.display=g.va.includes("3")?"":"none";$("#trToW",bg).style.display=g.va.includes("3")?"block":"none"}
     else{$$("[data-ca]",bg).forEach(c=>c.checked=g.ca.includes(c.dataset.ca));$("#trCa",bg).value=g.cact}toast("طُبّق المقترح؛ راجعه ثم احفظ.","ok")});
   const ro=$("#trRo",bg);if(ro)ro.onclick=e=>act(e.currentTarget,"reopen",{})}
 
