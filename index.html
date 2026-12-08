@@ -3185,5 +3185,6 @@ async function pfMake(D,o){const st0=$("#stage");st0.innerHTML="";const pages=[]
   await new Promise(r=>setTimeout(r,80));await elsToPdf(pages,`${o.title||"ملف الإنجاز"}.pdf`);toast(`اكتمل ملف الإنجاز (${AR(pages.length)} صفحة).`)}
 </script>
 <script>(function(){try{var i=document.querySelector('img[alt^="شعار مدرسة"]');if(i&&i.src)document.documentElement.style.setProperty("--schLogo",'url("'+i.src+'")')}catch(e){}})()</script>
+<style id="zebraRows">.paper table:has(>thead)>tbody>tr:nth-child(even):not(.un):not(.ret):not(.none):not(.no):not(.wk)>td{background:#f3f7f6}</style>
 </body>
 </html>
