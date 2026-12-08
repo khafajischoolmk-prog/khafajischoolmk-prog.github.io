@@ -2402,7 +2402,7 @@ function shDistPanel(){const row=d=>`<tr><td><b>${esc(d.n)}</b>${d.ex?`<br><smal
    <div class="tbl-wrap"><table class="t"><thead><tr><th>المادة</th><th>الصفوف</th><th>أعمدة الرصد (الدرجة)</th><th>المجموع</th></tr></thead><tbody>${SH_SUBJ.map(row).join("")}</tbody></table></div></section>`}
 /* وقت الرصد في نور ومن قام به */
 const shNoorWhen=a=>{const d=new Date(a);if(!a||isNaN(d))return"";const h=d.getHours(),m=d.getMinutes();return `${hijri(new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10))} – ${h%12||12}:${String(m).padStart(2,"0")} ${h<12?"ص":"م"}`};
-const shNoorInfo=x=>x&&x.st==="noor"&&(x.noorAt||x.noorBy)?`<div class="shni" style="font-size:.78rem;line-height:1.55;margin-top:3px;white-space:nowrap">${x.noorAt?`<div>🕒 ${esc(shNoorWhen(x.noorAt))}</div>`:""}${x.noorBy?`<div>👤 رصده: <b>${esc(x.noorBy)}</b></div>`:""}</div>`:"";
+const shNoorInfo=x=>x&&x.st==="noor"&&(x.noorAt||x.noorBy)?`<div class="shni" style="font-size:.78rem;line-height:1.55;margin-top:3px;white-space:nowrap">${x.noorAt?`<div>🕒 ${esc(shNoorWhen(x.noorAt))}</div>`:""}${x.noorBy?`<div>👤 رصده: <b>${esc(x.noorBy)}</b></div>`:""}${x.noorBtn?`<div><span class="chip ok" style="font-size:.72rem;padding:1px 8px" title="رُصد آليًا في نظام نور عبر زر الرصد">⚡ عبر زر الرصد</span></div>`:""}</div>`:"";
 
 function totalMax(){const c=sheetCols().filter(x=>x.inTotal);if(!c.length||c.some(x=>x.max==null||x.max===""))return null;return c.reduce((a,x)=>a+Number(x.max),0)}
 function buildSheet(i,vals){
