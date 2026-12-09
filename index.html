@@ -947,7 +947,7 @@ input:focus,select:focus,textarea:focus{border-color:#0e7466;outline:none;box-sh
 "use strict";
 const TOKEN=(new URLSearchParams(location.search).get("t")||"").replace(/[^A-Za-z0-9_-]/g,"");
 const APP_URL=(location.origin+location.pathname.replace(/index\.html$/,""));
-const ASSET_VER="53f65d952961|admjs:90a9b86,sgjs:2132ebb2,nfjs:213cc279,grjs:2130798f,tbjs:213694f3,exjs:97cef45,qbjs:461136c4,ac_aRecStat:9963584,ac_aPerfEv:9f168cc,ac_aAtt:9ab6538,ac_aRoster:9f2199d,ac_aSheets:91c88db,ac_aCalendar:9eccc3a,ac_aSettings:97a88ce,ac_aAbsReport:905164c,ac_aWorksReports:9ae905d,ac_aAudit:9fb5087,ac_aLinks:94c8d0d,ac_aDuty:9089366,ac_aContacts:9081fcb,ac_aParents:9497992,ac_aAccounts:972e516,ac_aEvidence:96950be,ac_aEvAll:9d800e7,ac_aSupWorks:9255b28,ac_aTT:9e11d21,ac_aVq:9164ffa,ac_aStaff:9749dfc,ac_aStuAbsRep:99e837f,ac_aTchAbsRep:9aa2cbf,ac_aWeekSum:9085e05,ac_aDataQuality:9890560,ac_aLateRep:9b3ac49,ac_aAbsFilter:9882bf2,ac_aAbsStats:9fca81f,ac_aAbsImport:9bafb4b,ac_aCirc:9ba3a29,ac_aAssign:9fb7d68,ac_aResults:92aaa2c,ac_aDash:950c2fc,ac_aRepeat:956402c,ac_aExams:9cb6b21,ac_aLate:945032a,ac_aLeave:96e9f8d,ac_aVisits:9ef2ad4,ac_aWarn:9c850dd,ac_aNoexc:91d41f9,ac_aPForms:9ed8f94,ac_aHealth:9597b2f,ac_aStuFile:9a9fe0b,ac_aPlans:9641595,ac_aCVisit:91668d1,ac_aMeet:9371172,ac_aActs:98b1fa8,ac_aKpi:94b9fb6,ac_aTermRep:941e26b,ac_aSecLog:99907df,ac_aMaint:92f0c7c,ac_aSigSet:9a0a685,ac_aBeh:91e3fe3,ac_aRefs:994c2ca,ac_aNoorChk:9d09a38,ac_aForms:92c15f7,ac_aShSubs:9c61a84,ac_aStuData:915e04e";
+const ASSET_VER="53f65d952961|admjs:90a9b86,sgjs:2132ebb2,nfjs:213cc279,grjs:2130798f,tbjs:213694f3,exjs:97cef45,qbjs:461136c4,ac_aRecStat:9963584,ac_aPerfEv:9f168cc,ac_aAtt:9ab6538,ac_aRoster:9f2199d,ac_aSheets:91c88db,ac_aCalendar:9eccc3a,ac_aSettings:97a88ce,ac_aAbsReport:905164c,ac_aWorksReports:9ae905d,ac_aAudit:9fb5087,ac_aLinks:94c8d0d,ac_aDuty:906f1e3,ac_aContacts:9081fcb,ac_aParents:9497992,ac_aAccounts:972e516,ac_aEvidence:96950be,ac_aEvAll:9d800e7,ac_aSupWorks:9255b28,ac_aTT:9e11d21,ac_aVq:9164ffa,ac_aStaff:9749dfc,ac_aStuAbsRep:99e837f,ac_aTchAbsRep:9aa2cbf,ac_aWeekSum:9085e05,ac_aDataQuality:9890560,ac_aLateRep:9b3ac49,ac_aAbsFilter:9882bf2,ac_aAbsStats:9fca81f,ac_aAbsImport:9bafb4b,ac_aCirc:9ba3a29,ac_aAssign:9fb7d68,ac_aResults:92aaa2c,ac_aDash:950c2fc,ac_aRepeat:956402c,ac_aExams:9cb6b21,ac_aLate:945032a,ac_aLeave:96e9f8d,ac_aVisits:9ef2ad4,ac_aWarn:9c850dd,ac_aNoexc:91d41f9,ac_aPForms:9ed8f94,ac_aHealth:9597b2f,ac_aStuFile:9a9fe0b,ac_aPlans:9641595,ac_aCVisit:91668d1,ac_aMeet:9371172,ac_aActs:98b1fa8,ac_aKpi:94b9fb6,ac_aTermRep:941e26b,ac_aSecLog:99907df,ac_aMaint:92f0c7c,ac_aSigSet:9a0a685,ac_aBeh:91e3fe3,ac_aRefs:994c2ca,ac_aNoorChk:9d09a38,ac_aForms:92c15f7,ac_aShSubs:9c61a84,ac_aStuData:915e04e";
 const AVK=(()=>{const o={};const p=String(ASSET_VER||"").split("|")[1];if(p)p.split(",").forEach(x=>{const i=x.indexOf(":");if(i>0)o[x.slice(0,i)]=x.slice(i+1)});return o})();const avOf=k=>AVK[k]||ASSET_VER;
 /* تخزين ملفات الواجهة في IndexedDB (مساحة أكبر من localStorage) مع الرجوع لـ localStorage */
 const ASSET_MEM={};let ASSET_DB=null;
@@ -3185,8 +3185,16 @@ async function pfMake(D,o){const st0=$("#stage");st0.innerHTML="";const pages=[]
   await new Promise(r=>setTimeout(r,80));await elsToPdf(pages,`${o.title||"ملف الإنجاز"}.pdf`);toast(`اكتمل ملف الإنجاز (${AR(pages.length)} صفحة).`)}
 </script>
 <script>(function(){try{var i=document.querySelector('img[alt^="شعار مدرسة"]');if(i&&i.src)document.documentElement.style.setProperty("--schLogo",'url("'+i.src+'")')}catch(e){}})()</script>
-<style id="zebraRows">.paper table:has(>thead)>tbody>tr:nth-child(even):not(.un):not(.ret):not(.none):not(.no):not(.wk)>td{background:#f3f7f6}</style>
+<style id="zebraRows">.paper table:has(>thead)>tbody>tr:nth-child(even):not(.un):not(.ret):not(.none):not(.no):not(.wk)>td{background:#f9fbfb}</style>
 <style id="g11">@media (max-width:820px){.cg2w>.cg:last-child:nth-child(odd){grid-column:1/-1}}</style>
 <style id="snh">.csub .subnav .sn-h{flex:0 0 100%;width:100%;font-weight:800;font-size:.92rem;color:var(--teal);margin:6px 4px -2px;display:flex;align-items:center;gap:8px}.csub .subnav .sn-h::after{content:"";flex:1;height:1px;background:var(--line)}.csub .subnav .sn-h:first-child{margin-top:0}</style>
+<style id="dtSm">.paper.dt .dt-t{font-size:.93em}.paper.dt .dt-t th.dt-nt{width:15%}</style>
+<script id="arHead">(function(){var AD="٠١٢٣٤٥٦٧٨٩";
+function fix(root){if(!root||!root.querySelectorAll)return;var L=[].slice.call(root.querySelectorAll(".rp-top"));if(root.classList&&root.classList.contains("rp-top"))L.push(root);
+ L.forEach(function(h){var w=document.createTreeWalker(h,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=n.nodeValue;if(!/[0-9]/.test(t))continue;
+  t=t.replace(/([0-9])\s*هـ?(?![ء-ي])/g,"$1\uFEEB\u0640").replace(/[0-9]/g,function(d){return AD[d]});if(t!==n.nodeValue)n.nodeValue=t}})}
+window.arHeadFix=fix;
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;for(var j=0;j<a.length;j++){var e=a[j];if(e.nodeType===1&&(e.classList.contains("rp-top")||e.querySelector(".rp-top")))fix(e)}}}).observe(document.documentElement,{childList:true,subtree:true});
+})();</script>
 </body>
 </html>
