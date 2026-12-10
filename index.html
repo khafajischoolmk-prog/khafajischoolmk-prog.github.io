@@ -987,10 +987,21 @@ function rpcCall(fn,args){return fetch(window.__RPC,{method:"POST",headers:{"Con
 const RNW={p:null,m:{}};
 /* v217: عرض فوري من آخر بيانات محفوظة على الجهاز (لليوم نفسه) ثم التحديث من الخادم */
 function swrClear(){try{Object.keys(localStorage).filter(k=>k.startsWith("swr:")).forEach(k=>localStorage.removeItem(k))}catch(e){}}
-function apiS(fn,...args){const k="swr:"+((S.me&&S.me.user)||"")+":"+todayStr()+":"+fn+":"+JSON.stringify(args.slice(1));let c=null;try{c=JSON.parse(localStorage.getItem(k)||"null")}catch(e){}
+const SWR_DAY=/^(adminDash|adminLive|adminDay|adminBadges|adminIdle|adminStuLog|adminAbsRange|adminAbsGuard|adminAbsWa|adminTeacherAbs|adminSwaps|adminFair|adminWeekSummary|adminNoexc|adminWarnData|ntf|boot|teacherDay|getClassDay|sheetState)/;
+function swrUse(fn,args){try{if(!S.adminTab||S.role!=="admin"||args[0]!==S.sid)return;const t=S.adminTab;const U=JSON.parse(LS.get("pfu")||"{}");const o=U[t]||(U[t]={n:0,c:[],at:0});const a=JSON.stringify(args.slice(1));if(a.length>300)return;
+  if(Date.now()-o.at>20000){o.n++;o.at=Date.now()}if(!o.c.some(x=>x[0]===fn&&x[1]===a)){o.c.push([fn,a]);o.c=o.c.slice(-3)}LS.set("pfu",JSON.stringify(U))}catch(e){}}
+function apiS(fn,...args){swrUse(fn,args);const k="swr:"+((S.me&&S.me.user)||"")+":"+todayStr()+":"+fn+":"+JSON.stringify(args.slice(1));let c=null;try{c=JSON.parse(localStorage.getItem(k)||"null")}catch(e){}
+  const pk="swrp:"+((S.me&&S.me.user)||"")+":"+fn+":"+JSON.stringify(args.slice(1));
+  if(!c&&!SWR_DAY.test(fn)){try{const ok2=LS.get(pk);if(ok2&&ok2!==k){c=JSON.parse(localStorage.getItem(ok2)||"null")}}catch(e){}}
+  try{const ok2=LS.get(pk);if(ok2!==k){if(ok2)localStorage.removeItem(ok2);LS.set(pk,k)}}catch(e){}
   const fresh=()=>{const w=S._wc||0;return api(fn,...args).then(d=>(S._wc||0)!==w?api(fn,...args):d).then(d=>{try{const j=JSON.stringify({d});if(j.length<1.6e6)localStorage.setItem(k,j)}catch(e){swrClear()}return d})};
   return{then(ok,err){if(!c||c.d==null)return fresh().then(ok,err);const p=Promise.resolve().then(()=>ok&&ok(c.d));return p.then(()=>fresh()).then(d=>{if(JSON.stringify(d)!==JSON.stringify(c.d))return ok&&ok(d)},e=>{try{toast("تعذّر تحديث البيانات: "+(e&&e.message||e),"amber",5000)}catch(x){}})}}}
-function api(fn,...args){if(!API_RT.test(fn)&&!/^(adminResultsHome|adminNrResList|adminNrResUrl|adminResultsList|adminResultsGet|siteAssetVer)$/.test(fn))S._wc=(S._wc||0)+1;if(SIDW.p&&args.some(a=>a===SIDW.ph||(a&&typeof a==="object"&&a.sid===SIDW.ph)))return SIDW.p.then(()=>api(fn,...args.map(a=>a===SIDW.ph?S.sid:(a&&typeof a==="object"&&a.sid===SIDW.ph?Object.assign({},a,{sid:S.sid}):a))));return api0(fn,...args).catch(e=>{
+/* v253: ذاكرة قراءة سريعة داخل الجلسة لبيانات الأقسام (10 دقائق، وتُمسح فور أي حفظ) */
+const RC={m:{}};const RC_OK=/^(adminStaff|adminDocs|adminDutyData|adminTeacherAbs|adminReview|adminResultsList|adminResultsHome|adminParents|adminKpi|adminWeekSummary|adminMonthReport|adminTrList|adminTeacherInfo|adminStuData|adminRecStats|adminPortal|adminOps|adminHealthList|adminFormList|adminExams|adminDataQuality|adminAccounts|allEvidence|adminPForms|adminShSubs|adminCertList|adminSecLog|adminPerfEv|adminNoorChk)$/;
+function api(fn,...args){if(RC_OK.test(fn)){swrUse(fn,args);const k=fn+":"+JSON.stringify(args);const c=RC.m[k];if(c&&Date.now()-c.t<6e5){try{return Promise.resolve(JSON.parse(c.j))}catch(e){}}
+    return api_(fn,...args).then(d=>{try{const j=JSON.stringify(d);if(j.length<3e6)RC.m[k]={t:Date.now(),j}}catch(e){}return d})}
+  if(!API_RT.test(fn)&&!/^(siteAssetVer|adminIdle)$/.test(fn))RC.m={};return api_(fn,...args)}
+function api_(fn,...args){if(!API_RT.test(fn)&&!/^(adminResultsHome|adminNrResList|adminNrResUrl|adminResultsList|adminResultsGet|siteAssetVer)$/.test(fn))S._wc=(S._wc||0)+1;if(SIDW.p&&args.some(a=>a===SIDW.ph||(a&&typeof a==="object"&&a.sid===SIDW.ph)))return SIDW.p.then(()=>api(fn,...args.map(a=>a===SIDW.ph?S.sid:(a&&typeof a==="object"&&a.sid===SIDW.ph?Object.assign({},a,{sid:S.sid}):a))));return api0(fn,...args).catch(e=>{
   if(["resumeLogin","resumeBoot","adminLogout","forgetLogin","adminLogin","staffCodeLogin"].includes(fn)||!/انتهت الجلسة/.test(e&&e.message||""))throw e;
   const rt=LS.get("rmt");if(!rt)throw e;
   const isS=a=>typeof a==="string"&&a.length>8&&(a===S.sid||!!RNW.m[a]);
@@ -1299,7 +1310,12 @@ async function pfData(){if(S._pfd||S.role!=="admin"||!S.sid||typeof apiS!=="func
   const L=[["adminDash",["dash","reports","attendance"]],["adminWarnData",["stuaff","reports"]],["adminNoexc",["stuaff","reports"]],["adminRefList",["stuaff"]]];
   for(const [fn,ps] of L){if(!has_(ps))continue;if(document.hidden){await new Promise(r=>setTimeout(r,4000));if(document.hidden)continue}
     try{const d=await api(fn,S.sid);const k="swr:"+((S.me&&S.me.user)||"")+":"+todayStr()+":"+fn+":[]";const j=JSON.stringify({d});if(j.length<1.6e6)localStorage.setItem(k,j)}catch(e){}
-    await new Promise(r=>setTimeout(r,1500))}}
+    await new Promise(r=>setTimeout(r,1500))}
+  try{const U=JSON.parse(LS.get("pfu")||"{}");const ids=S._tabIds||new Set();const T=Object.entries(U).filter(([t])=>ids.has(t)&&t!==S.adminTab).sort((a,b)=>b[1].n-a[1].n).slice(0,8);
+    for(const [t,o] of T){for(const [fn,a] of o.c){if(SWR_DAY.test(fn))continue;let args;try{args=JSON.parse(a)}catch(e){continue}
+      const k="swr:"+((S.me&&S.me.user)||"")+":"+todayStr()+":"+fn+":"+a;if(localStorage.getItem(k)||RC.m[fn+":"+JSON.stringify([S.sid,...args])])continue;if(document.hidden){await new Promise(r=>setTimeout(r,5000));if(document.hidden)return}
+      try{const d=await api(fn,S.sid,...args);if(RC_OK.test(fn))continue;const j=JSON.stringify({d});if(j.length<9e5){localStorage.setItem(k,j);const pk="swrp:"+((S.me&&S.me.user)||"")+":"+fn+":"+a;const o2=LS.get(pk);if(o2&&o2!==k)localStorage.removeItem(o2);LS.set(pk,k)}}catch(e){if(e&&/quota/i.test(e.name+e.message))return}
+      await new Promise(r=>setTimeout(r,800))}}}catch(e){}}
 function ntfLoad(force){if(!NTF)return;if(window.BOOTX&&!force){const P=window.BOOTX;P.then(()=>{if(window.BOOTX===P)window.BOOTX=null;ntfLoad()});return}if(!ntfOn())return ntfPaint();if(NTF.busy)return;if(!force&&NTF.at&&Date.now()-NTF.at<45000)return ntfPaint();NTF.busy=1;
   const p=S.role==="admin"?api("ntfAdmin",S.sid):api("ntfTeacher",auth());
   p.then(r=>{NTF.list=((r&&r.list)||[]).filter(x=>NTF.seen[x.id]!==x.v);NTF.at=Date.now()}).catch(()=>{NTF.at=Date.now()}).finally(()=>{NTF.busy=0;ntfPaint()})}
